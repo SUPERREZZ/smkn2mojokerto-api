@@ -1,0 +1,2185 @@
+{
+    "openapi": "3.0.0",
+    "info": {
+        "title": "eSchool SMKN 2 Mojokerto API",
+        "description": "API untuk sistem absensi dan pembayaran SPP di SMKN 2 Mojokerto dengan role Admin, Staff Keuangan, Staff Akademik, Guru, dan Orang Tua.",
+        "version": "1.0.0"
+    },
+    "servers": [
+        {
+            "url": "/api/v1",
+            "description": "Server utama API v1"
+        }
+    ],
+    "paths": {
+        "/admin/users": {
+            "get": {
+                "tags": [
+                    "Admin - Users"
+                ],
+                "summary": "Daftar user",
+                "description": "Mengambil daftar user dengan filter role, staff_type, status_akun, dan search. Hasil berupa data paginated.",
+                "operationId": "80c2e09d986ac49741d14d9fe9e3f35b",
+                "parameters": [
+                    {
+                        "name": "role",
+                        "in": "query",
+                        "description": "Filter berdasarkan role (admin, staff, guru, orang_tua)",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "example": "staff"
+                        }
+                    },
+                    {
+                        "name": "staff_type",
+                        "in": "query",
+                        "description": "Filter berdasarkan staff_type (akademik, keuangan)",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "example": "keuangan"
+                        }
+                    },
+                    {
+                        "name": "status_akun",
+                        "in": "query",
+                        "description": "Filter berdasarkan status akun (aktif, nonaktif)",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "example": "aktif"
+                        }
+                    },
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "description": "Pencarian nama atau email",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "example": "admin"
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "Halaman paginasi (default 1)",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Jumlah data per halaman (default 20)",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "example": 20
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Berhasil mengambil daftar user",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/User"
+                                            }
+                                        },
+                                        "meta": {
+                                            "$ref": "#/components/schemas/PaginatedMeta"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Tidak terautentikasi atau bukan admin"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Admin - Users"
+                ],
+                "summary": "Membuat user baru",
+                "description": "Menambahkan user baru (admin, staff, guru, orang_tua). Diakses oleh admin.",
+                "operationId": "1e82bed5b21b4aa665386e9b5fd9905c",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "name",
+                                    "email",
+                                    "password",
+                                    "role"
+                                ],
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "example": "Staff Keuangan 1"
+                                    },
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email",
+                                        "example": "staff.keuangan@eschool.test"
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "format": "password",
+                                        "example": "password123"
+                                    },
+                                    "role": {
+                                        "type": "string",
+                                        "example": "staff"
+                                    },
+                                    "staff_type": {
+                                        "type": "string",
+                                        "example": "keuangan",
+                                        "nullable": true
+                                    },
+                                    "status_akun": {
+                                        "type": "string",
+                                        "example": "aktif",
+                                        "nullable": true
+                                    },
+                                    "no_hp": {
+                                        "type": "string",
+                                        "example": "081234567890",
+                                        "nullable": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "User berhasil dibuat",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/User"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validasi gagal"
+                    },
+                    "401": {
+                        "description": "Tidak terautentikasi atau bukan admin"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/admin/users/{user}": {
+            "get": {
+                "tags": [
+                    "Admin - Users"
+                ],
+                "summary": "Detail user",
+                "description": "Mengambil detail satu user berdasarkan ID.",
+                "operationId": "eef30323383cea4423cff5755a5ab150",
+                "parameters": [
+                    {
+                        "name": "user",
+                        "in": "path",
+                        "description": "ID user",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Berhasil mengambil detail user",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/User"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "User tidak ditemukan"
+                    },
+                    "401": {
+                        "description": "Tidak terautentikasi atau bukan admin"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "Admin - Users"
+                ],
+                "summary": "Memperbarui user",
+                "description": "Memperbarui data user. Diakses oleh admin.",
+                "operationId": "7b15394b65ade9748696809da201dec5",
+                "parameters": [
+                    {
+                        "name": "user",
+                        "in": "path",
+                        "description": "ID user",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "example": "Staff Keuangan 1 Update"
+                                    },
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email",
+                                        "example": "staff.keuangan@eschool.test"
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "format": "password",
+                                        "example": "password123",
+                                        "nullable": true
+                                    },
+                                    "role": {
+                                        "type": "string",
+                                        "example": "staff"
+                                    },
+                                    "staff_type": {
+                                        "type": "string",
+                                        "example": "keuangan",
+                                        "nullable": true
+                                    },
+                                    "status_akun": {
+                                        "type": "string",
+                                        "example": "aktif",
+                                        "nullable": true
+                                    },
+                                    "no_hp": {
+                                        "type": "string",
+                                        "example": "081234567890",
+                                        "nullable": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "User berhasil diperbarui",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/User"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "User tidak ditemukan"
+                    },
+                    "422": {
+                        "description": "Validasi gagal"
+                    },
+                    "401": {
+                        "description": "Tidak terautentikasi atau bukan admin"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Admin - Users"
+                ],
+                "summary": "Menghapus user",
+                "description": "Menghapus user berdasarkan ID. Diakses oleh admin.",
+                "operationId": "464db70154521baa349b0e7d274a69f6",
+                "parameters": [
+                    {
+                        "name": "user",
+                        "in": "path",
+                        "description": "ID user",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "User berhasil dihapus",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "User berhasil dihapus"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "User tidak ditemukan"
+                    },
+                    "401": {
+                        "description": "Tidak terautentikasi atau bukan admin"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "patch": {
+                "tags": [
+                    "Admin - Users"
+                ],
+                "summary": "Memperbarui user (parsial)",
+                "description": "Memperbarui sebagian data user. Diakses oleh admin.",
+                "operationId": "42d6db93af9e405f42d001c1968283b4",
+                "parameters": [
+                    {
+                        "name": "user",
+                        "in": "path",
+                        "description": "ID user",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": false,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "example": "Staff Keuangan 1 Update"
+                                    },
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email",
+                                        "example": "staff.keuangan@eschool.test"
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "format": "password",
+                                        "example": "password123",
+                                        "nullable": true
+                                    },
+                                    "role": {
+                                        "type": "string",
+                                        "example": "staff"
+                                    },
+                                    "staff_type": {
+                                        "type": "string",
+                                        "example": "keuangan",
+                                        "nullable": true
+                                    },
+                                    "status_akun": {
+                                        "type": "string",
+                                        "example": "aktif",
+                                        "nullable": true
+                                    },
+                                    "no_hp": {
+                                        "type": "string",
+                                        "example": "081234567890",
+                                        "nullable": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "User berhasil diperbarui",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/User"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "User tidak ditemukan"
+                    },
+                    "422": {
+                        "description": "Validasi gagal"
+                    },
+                    "401": {
+                        "description": "Tidak terautentikasi atau bukan admin"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/admin/users/{user}/toggle-status": {
+            "post": {
+                "tags": [
+                    "Admin - Users"
+                ],
+                "summary": "Toggle status akun user",
+                "description": "Mengubah status_akun user dari aktif → nonaktif atau sebaliknya.",
+                "operationId": "51fa12d6b7fbe4589e87bf0d45442aec",
+                "parameters": [
+                    {
+                        "name": "user",
+                        "in": "path",
+                        "description": "ID user",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Status akun berhasil diubah",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Status akun berhasil diubah"
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/User"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "User tidak ditemukan"
+                    },
+                    "401": {
+                        "description": "Tidak terautentikasi atau bukan admin"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/admin/users/{user}/reset-password": {
+            "post": {
+                "tags": [
+                    "Admin - Users"
+                ],
+                "summary": "Reset password user",
+                "description": "Mereset password user ke nilai default (misalnya password123). Diakses oleh admin.",
+                "operationId": "2463bc2fa562af4abbc79ffd79b9485d",
+                "parameters": [
+                    {
+                        "name": "user",
+                        "in": "path",
+                        "description": "ID user",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Password user berhasil di-reset",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Password user berhasil di-reset"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "User tidak ditemukan"
+                    },
+                    "401": {
+                        "description": "Tidak terautentikasi atau bukan admin"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/login": {
+            "post": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Login",
+                "description": "Login menggunakan email dan password. Mengembalikan token Sanctum dan data user.",
+                "operationId": "67d6d0fdd54fba132e1b6f55ca254183",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "email",
+                                    "password"
+                                ],
+                                "properties": {
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email",
+                                        "example": "admin@eschool.test"
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "format": "password",
+                                        "example": "password123"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Berhasil login",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Login berhasil"
+                                        },
+                                        "token": {
+                                            "type": "string",
+                                            "example": "1|K0t0K3N5anCtUmT0kEn"
+                                        },
+                                        "user": {
+                                            "$ref": "#/components/schemas/User"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validasi gagal"
+                    },
+                    "401": {
+                        "description": "Email atau password salah"
+                    }
+                }
+            }
+        },
+        "/me": {
+            "get": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Profil user saat ini",
+                "description": "Mengembalikan data user berdasarkan token Sanctum yang aktif.",
+                "operationId": "bc2032a379aa97707ccc61511897c120",
+                "responses": {
+                    "200": {
+                        "description": "Berhasil mengambil data user",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "user": {
+                                            "$ref": "#/components/schemas/User"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Tidak terautentikasi"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/logout": {
+            "post": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Logout dari perangkat saat ini",
+                "description": "Menghapus token Sanctum yang digunakan pada request ini.",
+                "operationId": "28d48c13fca984400ac8de99f54ee13a",
+                "responses": {
+                    "200": {
+                        "description": "Berhasil logout",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Logout berhasil"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Tidak terautentikasi"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/logout-all": {
+            "post": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Logout dari semua perangkat",
+                "description": "Menghapus semua token Sanctum milik user yang sedang login.",
+                "operationId": "b7d405ab9b93c4ca19a4ef19270d9249",
+                "responses": {
+                    "200": {
+                        "description": "Berhasil logout dari semua perangkat",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Logout dari semua perangkat berhasil"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Tidak terautentikasi"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/guru/jadwal": {
+            "get": {
+                "tags": [
+                    "Guru - Jadwal"
+                ],
+                "summary": "Daftar jadwal guru",
+                "description": "Mengambil daftar jadwal pelajaran yang diampu oleh guru yang sedang login. Bisa difilter berdasarkan hari.",
+                "operationId": "39281469a2aba17971f0ae9bd226350a",
+                "parameters": [
+                    {
+                        "name": "hari",
+                        "in": "query",
+                        "description": "Filter berdasarkan hari (senin, selasa, dst.)",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "example": "senin"
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "Halaman paginasi (default 1)",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Jumlah data per halaman (default 50)",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "example": 50
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Berhasil mengambil daftar jadwal guru",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/JadwalPelajaran"
+                                            }
+                                        },
+                                        "meta": {
+                                            "$ref": "#/components/schemas/PaginatedMeta"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Tidak terautentikasi atau bukan guru"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/guru/jadwal/hari-ini": {
+            "get": {
+                "tags": [
+                    "Guru - Jadwal"
+                ],
+                "summary": "Jadwal guru hari ini",
+                "description": "Mengambil jadwal pelajaran guru untuk hari ini.",
+                "operationId": "ad12dae8cf951e286713582e88fe53bd",
+                "parameters": [
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "Halaman paginasi (default 1)",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Jumlah data per halaman (default 50)",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "example": 50
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Berhasil mengambil jadwal guru hari ini",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/JadwalPelajaran"
+                                            }
+                                        },
+                                        "meta": {
+                                            "$ref": "#/components/schemas/PaginatedMeta"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Tidak terautentikasi atau bukan guru"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/staff/akademik/jadwal": {
+            "get": {
+                "tags": [
+                    "Staff Akademik - Jadwal"
+                ],
+                "summary": "Daftar jadwal pelajaran",
+                "description": "Mengambil daftar jadwal pelajaran dengan filter tertentu. Diakses oleh staff akademik.",
+                "operationId": "79d007d69d81b4cb87a1bb633e357682",
+                "parameters": [
+                    {
+                        "name": "kelas_id",
+                        "in": "query",
+                        "description": "Filter berdasarkan ID kelas",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "example": 3
+                        }
+                    },
+                    {
+                        "name": "hari",
+                        "in": "query",
+                        "description": "Filter berdasarkan hari (senin, selasa, dst.)",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "example": "senin"
+                        }
+                    },
+                    {
+                        "name": "guru_id",
+                        "in": "query",
+                        "description": "Filter berdasarkan ID guru",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "example": 7
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "Halaman paginasi (default 1)",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Jumlah data per halaman (default 20)",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "example": 20
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Berhasil mengambil daftar jadwal",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/JadwalPelajaran"
+                                            }
+                                        },
+                                        "meta": {
+                                            "$ref": "#/components/schemas/PaginatedMeta"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Tidak terautentikasi atau bukan staff akademik"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Staff Akademik - Jadwal"
+                ],
+                "summary": "Membuat jadwal pelajaran",
+                "description": "Menambah jadwal pelajaran baru. Diakses oleh staff akademik.",
+                "operationId": "fda4744a2722ffdc5db0bcb8af7cc5b1",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "penugasan_mengajar_id",
+                                    "hari",
+                                    "jam_mulai",
+                                    "jam_selesai"
+                                ],
+                                "properties": {
+                                    "penugasan_mengajar_id": {
+                                        "type": "integer",
+                                        "example": 10
+                                    },
+                                    "hari": {
+                                        "type": "string",
+                                        "example": "senin"
+                                    },
+                                    "jam_mulai": {
+                                        "type": "string",
+                                        "example": "07:00"
+                                    },
+                                    "jam_ke": {
+                                        "type": "integer",
+                                        "example": "3"
+                                    },
+                                    "jam_selesai": {
+                                        "type": "string",
+                                        "example": "08:40"
+                                    },
+                                    "keterangan": {
+                                        "type": "string",
+                                        "example": "Jam pertama",
+                                        "nullable": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Jadwal berhasil dibuat",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Jadwal berhasil dibuat"
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/JadwalPelajaran"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validasi gagal"
+                    },
+                    "401": {
+                        "description": "Tidak terautentikasi atau bukan staff akademik"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/staff/akademik/jadwal/{jadwal}": {
+            "put": {
+                "tags": [
+                    "Staff Akademik - Jadwal"
+                ],
+                "summary": "Memperbarui jadwal pelajaran",
+                "description": "Memperbarui data jadwal pelajaran. Diakses oleh staff akademik.",
+                "operationId": "4285ec4be220b7a054f8e28d5177b18a",
+                "parameters": [
+                    {
+                        "name": "jadwal",
+                        "in": "path",
+                        "description": "ID jadwal pelajaran",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "penugasan_mengajar_id": {
+                                        "type": "integer",
+                                        "example": 10
+                                    },
+                                    "hari": {
+                                        "type": "string",
+                                        "example": "senin"
+                                    },
+                                    "jam_mulai": {
+                                        "type": "string",
+                                        "example": "07:00"
+                                    },
+                                    "jam_selesai": {
+                                        "type": "string",
+                                        "example": "08:40"
+                                    },
+                                    "keterangan": {
+                                        "type": "string",
+                                        "example": "Jam pertama update",
+                                        "nullable": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Jadwal berhasil diperbarui",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Jadwal berhasil diperbarui"
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/JadwalPelajaran"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Jadwal tidak ditemukan"
+                    },
+                    "422": {
+                        "description": "Validasi gagal"
+                    },
+                    "401": {
+                        "description": "Tidak terautentikasi atau bukan staff akademik"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Staff Akademik - Jadwal"
+                ],
+                "summary": "Menghapus jadwal pelajaran",
+                "description": "Menghapus satu jadwal pelajaran. Diakses oleh staff akademik.",
+                "operationId": "7b01869173be57c438442c60421a32f1",
+                "parameters": [
+                    {
+                        "name": "jadwal",
+                        "in": "path",
+                        "description": "ID jadwal pelajaran",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Jadwal berhasil dihapus",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Jadwal berhasil dihapus"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Jadwal tidak ditemukan"
+                    },
+                    "401": {
+                        "description": "Tidak terautentikasi atau bukan staff akademik"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "patch": {
+                "tags": [
+                    "Staff Akademik - Jadwal"
+                ],
+                "summary": "Memperbarui jadwal pelajaran (parsial)",
+                "description": "Memperbarui sebagian data jadwal pelajaran. Diakses oleh staff akademik.",
+                "operationId": "4cfe384d549c80bd6eaec25fbff765e6",
+                "parameters": [
+                    {
+                        "name": "jadwal",
+                        "in": "path",
+                        "description": "ID jadwal pelajaran",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": false,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "penugasan_mengajar_id": {
+                                        "type": "integer",
+                                        "example": 10
+                                    },
+                                    "hari": {
+                                        "type": "string",
+                                        "example": "senin"
+                                    },
+                                    "jam_mulai": {
+                                        "type": "string",
+                                        "example": "07:00"
+                                    },
+                                    "jam_selesai": {
+                                        "type": "string",
+                                        "example": "08:40"
+                                    },
+                                    "keterangan": {
+                                        "type": "string",
+                                        "example": "Jam pertama update",
+                                        "nullable": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Jadwal berhasil diperbarui",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Jadwal berhasil diperbarui"
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/JadwalPelajaran"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Jadwal tidak ditemukan"
+                    },
+                    "422": {
+                        "description": "Validasi gagal"
+                    },
+                    "401": {
+                        "description": "Tidak terautentikasi atau bukan staff akademik"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/staff/tagihan-ringkasan": {
+            "get": {
+                "tags": [
+                    "Staff Keuangan - Tagihan SPP"
+                ],
+                "summary": "Ringkasan tagihan SPP",
+                "description": "Menampilkan ringkasan total tagihan, total nominal, dan jumlah tagihan berdasarkan status (belum_bayar, sebagian, lunas). Filter mengikuti FilterTagihanRequest.",
+                "operationId": "96440cb46da0602465079bd4bc691d77",
+                "parameters": [
+                    {
+                        "name": "kelas_id",
+                        "in": "query",
+                        "description": "Filter berdasarkan ID kelas",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "example": 3
+                        }
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "description": "Status tagihan (belum_bayar, sebagian, lunas)",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "example": "belum_bayar"
+                        }
+                    },
+                    {
+                        "name": "bulan",
+                        "in": "query",
+                        "description": "Bulan tagihan (1-12)",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "example": 7
+                        }
+                    },
+                    {
+                        "name": "tahun",
+                        "in": "query",
+                        "description": "Tahun tagihan (2000-2100)",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "example": 2025
+                        }
+                    },
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "description": "Pencarian nama / NIS siswa",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "example": "Budi"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Berhasil mengambil ringkasan tagihan",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "filters": {
+                                            "description": "Filter yang diterapkan",
+                                            "type": "object"
+                                        },
+                                        "ringkasan": {
+                                            "$ref": "#/components/schemas/RingkasanTagihanSpp"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Tidak terautentikasi atau bukan staff keuangan"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/staff/tagihan-per-siswa": {
+            "get": {
+                "tags": [
+                    "Staff Keuangan - Tagihan SPP"
+                ],
+                "summary": "Ringkasan tagihan SPP per siswa (untuk layar pembayaran staff)",
+                "description": "Menampilkan per siswa: data siswa, total bulan belum lunas, total tunggakan (Rp), dan rincian bulan apa saja yang belum/lunas. Filter sama seperti daftar tagihan.",
+                "operationId": "e1a93df13e006adc5891e1bc96ec1fe8",
+                "parameters": [
+                    {
+                        "name": "kelas_id",
+                        "in": "query",
+                        "description": "Filter berdasarkan ID kelas",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "example": 3
+                        }
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "description": "Status tagihan (belum_bayar, sebagian, lunas). Biasanya diabaikan karena fokus ke tunggakan.",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "example": "belum_bayar"
+                        }
+                    },
+                    {
+                        "name": "bulan",
+                        "in": "query",
+                        "description": "Filter bulan tagihan (1-12)",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "example": 7
+                        }
+                    },
+                    {
+                        "name": "tahun",
+                        "in": "query",
+                        "description": "Filter tahun tagihan (2000-2100)",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "example": 2025
+                        }
+                    },
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "description": "Pencarian nama / NIS siswa",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "example": "Budi"
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "Halaman paginasi",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Jumlah siswa per halaman (default 15)",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "example": 15
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Berhasil mengambil ringkasan per siswa"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/staff/siswa/{siswa}/bayar-spp": {
+            "post": {
+                "tags": [
+                    "Staff Keuangan - Tagihan SPP"
+                ],
+                "summary": "Mencatat pembayaran LUMPSUM untuk seluruh tagihan SPP milik satu siswa",
+                "description": "Menerima satu jumlah_bayar (misal 500.000) dan otomatis membayar tagihan SPP siswa tersebut mulai dari bulan tertua sampai uang habis. Cocok untuk pembayaran offline oleh wali siswa.",
+                "operationId": "821ec47652ec4ce0912511111369043f",
+                "parameters": [
+                    {
+                        "name": "siswa",
+                        "in": "path",
+                        "description": "ID siswa yang akan dibayarkan SPP-nya",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 10
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "jumlah_bayar",
+                                    "metode"
+                                ],
+                                "properties": {
+                                    "jumlah_bayar": {
+                                        "description": "Total uang yang dibayarkan wali siswa",
+                                        "type": "integer",
+                                        "example": 500000
+                                    },
+                                    "metode": {
+                                        "description": "cash, transfer, atau qris",
+                                        "type": "string",
+                                        "example": "cash"
+                                    },
+                                    "tanggal_bayar": {
+                                        "type": "string",
+                                        "format": "date",
+                                        "example": "2025-07-20",
+                                        "nullable": true
+                                    },
+                                    "catatan": {
+                                        "type": "string",
+                                        "example": "Bayar tunggakan s.d Oktober",
+                                        "nullable": true
+                                    },
+                                    "bukti_url": {
+                                        "type": "string",
+                                        "example": "https://storage.example.com/bukti/xxx.png",
+                                        "nullable": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Pembayaran lumpsum berhasil dicatat"
+                    },
+                    "422": {
+                        "description": "Validasi gagal"
+                    },
+                    "401": {
+                        "description": "Tidak terautentikasi atau bukan staff keuangan"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/staff/pembayaran-spp": {
+            "get": {
+                "tags": [
+                    "Staff Keuangan - Pembayaran SPP"
+                ],
+                "summary": "List riwayat pembayaran SPP",
+                "operationId": "782d12d0c265e5d865f184e6923198a2",
+                "parameters": [
+                    {
+                        "name": "kelas_id",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "example": 3
+                        }
+                    },
+                    {
+                        "name": "metode",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "cash",
+                                "transfer",
+                                "qris"
+                            ],
+                            "example": "cash"
+                        }
+                    },
+                    {
+                        "name": "bulan",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "maximum": 12,
+                            "minimum": 1,
+                            "example": 8
+                        }
+                    },
+                    {
+                        "name": "tahun",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "example": 2025
+                        }
+                    },
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "example": "Budi"
+                        }
+                    },
+                    {
+                        "name": "tanggal_from",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date",
+                            "example": "2025-08-01"
+                        }
+                    },
+                    {
+                        "name": "tanggal_to",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date",
+                            "example": "2025-08-31"
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "example": 15
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Berhasil mengambil riwayat pembayaran"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/staff/pembayaran-spp/{pembayaran}/struk.pdf": {
+            "get": {
+                "tags": [
+                    "Staff Keuangan - Pembayaran SPP"
+                ],
+                "summary": "Download/preview struk pembayaran SPP (PDF)",
+                "operationId": "edafe6ddc037f40d669e7be8f6f5a9c9",
+                "parameters": [
+                    {
+                        "name": "pembayaran",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 123
+                        }
+                    },
+                    {
+                        "name": "disposition",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "default": "attachment",
+                            "enum": [
+                                "inline",
+                                "attachment"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "File PDF struk",
+                        "content": {
+                            "application/pdf": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    },
+                    "404": {
+                        "description": "Not found"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/staff/keuangan/laporan-spp.pdf": {
+            "get": {
+                "tags": [
+                    "Staff Keuangan - Laporan SPP (PDF)"
+                ],
+                "summary": "Unduh/preview PDF laporan SPP per kelas (maks 2 kelas)",
+                "description": "Menghasilkan file PDF laporan SPP. Gunakan disposition=inline untuk preview di frontend dan disposition=attachment untuk download.",
+                "operationId": "f4c841cf2100d8e88933bb424a7333e9",
+                "parameters": [
+                    {
+                        "name": "kelas_ids[]",
+                        "in": "query",
+                        "description": "ID kelas (array, minimal 1 dan maksimal 2). Contoh: ?kelas_ids[]=1&kelas_ids[]=2",
+                        "required": true,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "integer",
+                                "example": 3
+                            },
+                            "maxItems": 2,
+                            "minItems": 1
+                        }
+                    },
+                    {
+                        "name": "periode_from",
+                        "in": "query",
+                        "description": "Periode awal format YYYY-MM",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "2025-08"
+                        }
+                    },
+                    {
+                        "name": "periode_to",
+                        "in": "query",
+                        "description": "Periode akhir format YYYY-MM",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "2025-12"
+                        }
+                    },
+                    {
+                        "name": "disposition",
+                        "in": "query",
+                        "description": "inline untuk preview, attachment untuk download. Default attachment.",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "default": "attachment",
+                            "enum": [
+                                "inline",
+                                "attachment"
+                            ],
+                            "example": "inline"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "File PDF laporan SPP",
+                        "content": {
+                            "application/pdf": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Tidak terautentikasi / bukan staff keuangan"
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    },
+                    "422": {
+                        "description": "Validasi gagal"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "User": {
+                "description": "Representasi user dari UserResource",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "name": {
+                        "type": "string",
+                        "example": "Admin eSchool"
+                    },
+                    "email": {
+                        "type": "string",
+                        "format": "email",
+                        "example": "admin@eschool.test"
+                    },
+                    "role": {
+                        "type": "string",
+                        "example": "admin"
+                    },
+                    "status_akun": {
+                        "type": "string",
+                        "example": "aktif"
+                    },
+                    "staff_type": {
+                        "type": "string",
+                        "example": "keuangan",
+                        "nullable": true
+                    },
+                    "no_hp": {
+                        "type": "string",
+                        "example": "081234567890",
+                        "nullable": true
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2025-12-01T10:00:00Z"
+                    },
+                    "updated_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2025-12-01T10:00:00Z"
+                    }
+                },
+                "type": "object"
+            },
+            "SiswaSimple": {
+                "description": "Ringkasan data siswa yang muncul di tagihan",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 10
+                    },
+                    "nama": {
+                        "type": "string",
+                        "example": "Budi Santoso"
+                    },
+                    "nis": {
+                        "type": "string",
+                        "example": "22001234"
+                    }
+                },
+                "type": "object"
+            },
+            "KelasSimple": {
+                "description": "Ringkasan data kelas yang muncul di tagihan",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 3
+                    },
+                    "nama": {
+                        "type": "string",
+                        "example": "X RPL 1"
+                    },
+                    "tingkat": {
+                        "type": "string",
+                        "example": "X"
+                    }
+                },
+                "type": "object"
+            },
+            "JadwalPelajaran": {
+                "description": "Representasi jadwal pelajaran sesuai JadwalPelajaranResource",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "hari": {
+                        "type": "string",
+                        "example": "senin"
+                    },
+                    "jam_mulai": {
+                        "type": "string",
+                        "example": "07:00"
+                    },
+                    "jam_selesai": {
+                        "type": "string",
+                        "example": "08:40"
+                    },
+                    "kelas": {
+                        "properties": {
+                            "id": {
+                                "type": "integer",
+                                "example": 3
+                            },
+                            "nama": {
+                                "type": "string",
+                                "example": "X RPL 1"
+                            },
+                            "tingkat": {
+                                "type": "string",
+                                "example": "X"
+                            }
+                        },
+                        "type": "object"
+                    },
+                    "guru": {
+                        "properties": {
+                            "id": {
+                                "type": "integer",
+                                "example": 7
+                            },
+                            "nama": {
+                                "type": "string",
+                                "example": "Siti Aminah, S.Kom"
+                            },
+                            "email": {
+                                "type": "string",
+                                "example": "siti.guru@eschool.test"
+                            }
+                        },
+                        "type": "object"
+                    },
+                    "mata_pelajaran": {
+                        "properties": {
+                            "id": {
+                                "type": "integer",
+                                "example": 4
+                            },
+                            "nama": {
+                                "type": "string",
+                                "example": "Pemrograman Web"
+                            },
+                            "kode": {
+                                "type": "string",
+                                "example": "RPL-PW"
+                            }
+                        },
+                        "type": "object"
+                    }
+                },
+                "type": "object"
+            },
+            "TagihanSpp": {
+                "description": "Representasi Tagihan SPP sesuai TagihanSppResource",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 5
+                    },
+                    "bulan": {
+                        "type": "integer",
+                        "example": 7
+                    },
+                    "tahun": {
+                        "type": "integer",
+                        "example": 2025
+                    },
+                    "nominal": {
+                        "type": "integer",
+                        "example": 150000
+                    },
+                    "status": {
+                        "type": "string",
+                        "example": "belum_bayar"
+                    },
+                    "siswa": {
+                        "$ref": "#/components/schemas/SiswaSimple"
+                    },
+                    "kelas": {
+                        "$ref": "#/components/schemas/KelasSimple"
+                    }
+                },
+                "type": "object"
+            },
+            "PembayaranSpp": {
+                "description": "Representasi Pembayaran SPP sesuai PembayaranSppResource",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 12
+                    },
+                    "tagihan_id": {
+                        "type": "integer",
+                        "example": 5
+                    },
+                    "staff_id": {
+                        "type": "integer",
+                        "example": 2
+                    },
+                    "tanggal_bayar": {
+                        "type": "string",
+                        "format": "date",
+                        "example": "2025-07-15"
+                    },
+                    "jumlah_bayar": {
+                        "type": "integer",
+                        "example": 150000
+                    },
+                    "metode": {
+                        "type": "string",
+                        "example": "cash"
+                    },
+                    "bukti_url": {
+                        "type": "string",
+                        "example": "https://storage.example.com/bukti/xxx.png",
+                        "nullable": true
+                    },
+                    "catatan": {
+                        "type": "string",
+                        "example": "Lunas bulan Juli",
+                        "nullable": true
+                    },
+                    "staff": {
+                        "properties": {
+                            "id": {
+                                "type": "integer",
+                                "example": 2
+                            },
+                            "name": {
+                                "type": "string",
+                                "example": "Staff Keuangan 1"
+                            }
+                        },
+                        "type": "object"
+                    }
+                },
+                "type": "object"
+            },
+            "PaginatedMeta": {
+                "description": "Metadata paginasi",
+                "properties": {
+                    "current_page": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "last_page": {
+                        "type": "integer",
+                        "example": 8
+                    },
+                    "per_page": {
+                        "type": "integer",
+                        "example": 15
+                    },
+                    "total": {
+                        "type": "integer",
+                        "example": 120
+                    }
+                },
+                "type": "object"
+            },
+            "RingkasanTagihanSpp": {
+                "description": "Ringkasan statistik tagihan SPP",
+                "properties": {
+                    "total_tagihan": {
+                        "type": "integer",
+                        "example": 120
+                    },
+                    "total_nominal": {
+                        "type": "integer",
+                        "example": 18000000
+                    },
+                    "belum_bayar": {
+                        "type": "integer",
+                        "example": 40
+                    },
+                    "sebagian": {
+                        "type": "integer",
+                        "example": 20
+                    },
+                    "lunas": {
+                        "type": "integer",
+                        "example": 60
+                    }
+                },
+                "type": "object"
+            }
+        },
+        "securitySchemes": {
+            "sanctum": {
+                "type": "http",
+                "scheme": "bearer",
+                "bearerFormat": "Token",
+                "description": "Masukkan token Sanctum dengan format: Bearer {token}",
+                "name": "Authorization",
+                "in": "header"
+            }
+        }
+    },
+    "tags": [
+        {
+            "name": "Admin - Users",
+            "description": "Manajemen data pengguna oleh admin (CRUD, toggle status, reset password)."
+        },
+        {
+            "name": "Auth",
+            "description": "Autentikasi pengguna (login, profil, logout)."
+        },
+        {
+            "name": "Guru - Jadwal",
+            "description": "Jadwal pelajaran yang diampu oleh guru."
+        },
+        {
+            "name": "Staff Akademik - Jadwal",
+            "description": "Manajemen jadwal pelajaran oleh staff akademik."
+        },
+        {
+            "name": "Staff Keuangan - Tagihan SPP",
+            "description": "Endpoint untuk staff keuangan dalam mengelola ringkasan, daftar, dan pembayaran tagihan SPP."
+        },
+        {
+            "name": "Staff Keuangan - Laporan SPP (PDF)",
+            "description": "Endpoint untuk staff keuangan mengunduh/preview laporan SPP berbentuk PDF (bisa inline untuk preview di frontend)."
+        },
+        {
+            "name": "Staff Keuangan - Pembayaran SPP",
+            "description": "Staff Keuangan - Pembayaran SPP"
+        }
+    ],
+    "security": [
+        {
+            "sanctum": []
+        }
+    ]
+}
